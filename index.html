@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#F6F4EF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#16181A" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="مرور لغت">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
+<title>مرور لغت</title>
+<style>
+@font-face{font-family:Vazirmatn;src:url(fonts/Vazirmatn-Regular.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Vazirmatn;src:url(fonts/Vazirmatn-Bold.woff2) format("woff2");font-weight:700;font-display:swap}
+:root{
+  --bg:#F6F4EF;--surface:#FFFFFF;--ink:#1C1E20;--muted:#6B6F73;--line:#E4E1D9;--sunk:#EFECE5;
+  --accent:#1F6F5C;--again:#B3412F;--hard:#8A6A1F;--good:#1F6F5C;--easy:#2D5E9E;
+  --shadow:0 6px 24px rgba(30,30,20,.08);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){
+  --bg:#16181A;--surface:#1F2225;--ink:#ECEDEE;--muted:#9AA0A6;--line:#30353A;--sunk:#272B2F;
+  --accent:#5CC2A6;--again:#E7806E;--hard:#D9B25C;--good:#5CC2A6;--easy:#86B3EE;--shadow:none;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#16181A;--surface:#1F2225;--ink:#ECEDEE;--muted:#9AA0A6;--line:#30353A;--sunk:#272B2F;
+  --accent:#5CC2A6;--again:#E7806E;--hard:#D9B25C;--good:#5CC2A6;--easy:#86B3EE;--shadow:none;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font-family:Vazirmatn,-apple-system,system-ui,sans-serif;font-size:16px;line-height:1.7;
+  -webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+.en{direction:ltr;unicode-bidi:isolate;font-family:-apple-system,"SF Pro Text","Segoe UI",Roboto,sans-serif}
+.app{min-height:100%;display:flex;flex-direction:column;max-width:560px;margin:0 auto;
+  padding:calc(env(safe-area-inset-top) + 8px) 16px calc(env(safe-area-inset-bottom) + 12px)}
+
+/* سربرگ: فقط یک عدد */
+.top{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;min-height:52px}
+.count{text-align:center;grid-column:2}
+#undoBtn{grid-column:1;grid-row:1}#menuBtn{grid-column:3;grid-row:1}
+.count b{font-size:17px;font-weight:700}
+.count small{display:block;font-size:12px;color:var(--muted);line-height:1.4}
+.icon{width:44px;height:44px;border:0;background:none;border-radius:12px;display:grid;place-items:center;color:var(--muted)}
+.icon:active{background:var(--sunk)}
+.icon svg{width:22px;height:22px}
+.icon[hidden]{display:none}
+
+/* کارت */
+.stage{flex:1;display:flex;flex-direction:column;justify-content:center;padding:8px 0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);
+  padding:28px 22px;min-height:46vh;display:flex;flex-direction:column;gap:14px;position:relative}
+.card.front{justify-content:center;align-items:center;cursor:pointer}
+.word{font-size:clamp(30px,9vw,42px);font-weight:700;text-align:center;line-height:1.25;word-break:break-word}
+.wordrow{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.ipa{color:var(--muted);text-align:center;font-size:15px}
+.speak{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--sunk);display:grid;place-items:center;color:var(--accent)}
+.speak svg{width:20px;height:20px}
+.hint{color:var(--muted);font-size:13px;text-align:center;margin-top:6px}
+.back .word{font-size:clamp(24px,7vw,32px)}
+.sep{height:1px;background:var(--line);margin:2px 0}
+.meaning{font-size:21px;font-weight:700;text-align:center;line-height:1.8}
+.field h3{margin:0 0 2px;font-size:12px;font-weight:700;color:var(--muted)}
+.example{font-size:16.5px;line-height:1.7;text-align:left}
+.example mark{background:none;color:var(--accent);font-weight:700}
+.notes{white-space:pre-wrap;font-size:15.5px}
+.notes.empty{color:var(--muted)}
+.noteedit{width:100%;min-height:96px;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:10px 12px;resize:vertical;font-size:16px}
+.linkbtn{border:0;background:none;color:var(--accent);font-weight:700;padding:6px 0;min-height:36px;font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.chip{font-size:12.5px;border:1px solid var(--line);border-radius:999px;padding:2px 10px;color:var(--muted);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip.lvl{color:var(--accent);border-color:currentColor;font-weight:700}
+
+/* دکمه‌ها */
+.actions{position:sticky;bottom:0;z-index:5;background:var(--bg);padding:10px 0 calc(env(safe-area-inset-bottom) + 4px);margin-bottom:calc(-1 * env(safe-area-inset-bottom))}
+.stage.on-back{justify-content:flex-start}
+.card.back{min-height:0;padding:20px 18px;gap:10px}
+.show{width:100%;min-height:56px;border-radius:16px;border:0;background:var(--accent);color:#fff;font-weight:700;font-size:17px}
+:root[data-theme=dark] .show{color:#0D1F1A}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .show{color:#0D1F1A}}
+.answers{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.ans{min-height:64px;border-radius:14px;border:1px solid var(--line);background:var(--surface);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:6px 2px}
+.ans small{font-size:12px;color:var(--muted);line-height:1.3}
+.ans b{font-size:14.5px;line-height:1.5}
+.ans.a1 b{color:var(--again)}.ans.a2 b{color:var(--hard)}.ans.a3 b{color:var(--good)}.ans.a4 b{color:var(--easy)}
+.ans:active,.show:active{transform:scale(.98)}
+
+/* پیام‌های خالی */
+.empty-state{text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center;padding:24px 8px}
+.empty-state h2{margin:0;font-size:20px}
+.empty-state p{margin:0;color:var(--muted)}
+.btn{min-height:48px;border-radius:14px;border:1px solid var(--line);background:var(--surface);padding:0 18px;font-weight:700}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.danger{color:var(--again)}
+
+/* برگهٔ پایین */
+.sheet{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.38);display:flex;align-items:flex-end;justify-content:center}
+.sheet[hidden]{display:none}
+.panel{width:100%;max-width:560px;max-height:88vh;overflow:auto;background:var(--surface);border-radius:22px 22px 0 0;
+  padding:14px 16px calc(env(safe-area-inset-bottom) + 16px);display:flex;flex-direction:column;gap:10px}
+.panel h2{margin:4px 0 4px;font-size:18px}
+.grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 4px}
+.mi{display:flex;align-items:center;gap:12px;min-height:52px;border:0;border-bottom:1px solid var(--line);background:none;text-align:start;padding:0 4px;font-size:16px;width:100%}
+.mi:last-child{border-bottom:0}
+.mi span{flex:1}
+.mi small{color:var(--muted);font-size:12.5px}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
+label.f input,label.f textarea,label.f select{border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:10px 12px;font-size:16px;color:var(--ink);min-height:46px}
+label.f textarea{min-height:80px;resize:vertical}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row>*{flex:1}
+.list{display:flex;flex-direction:column}
+.li{display:flex;align-items:center;gap:8px;min-height:52px;border:0;border-bottom:1px solid var(--line);background:none;text-align:start;width:100%;padding:6px 2px}
+.li .w{font-weight:700}
+.li .m{flex:1;color:var(--muted);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.li .s{font-size:12px;color:var(--muted);white-space:nowrap}
+.toast{position:fixed;inset-inline:16px;top:calc(env(safe-area-inset-top) + 60px);z-index:40;max-width:528px;margin:0 auto;background:var(--ink);color:var(--bg);
+  border-radius:14px;padding:12px 16px;font-size:15px;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.2)}
+.toast[hidden]{display:none}
+.muted{color:var(--muted);font-size:13px}
+.ioshint{border:1px dashed var(--line);border-radius:14px;padding:10px 12px;font-size:13.5px;color:var(--muted)}
+input[type=file]{display:none}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <button class="icon" id="undoBtn" hidden aria-label="برگرداندن پاسخ قبلی" title="برگرداندن پاسخ قبلی">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg>
+    </button>
+    <div class="count" id="count"><b>…</b></div>
+    <button class="icon" id="menuBtn" aria-label="گزینه‌ها">
+      <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+    </button>
+  </header>
+  <main class="stage" id="stage"></main>
+  <div class="actions" id="actions"></div>
+</div>
+
+<div class="sheet" id="sheet" hidden><div class="panel" id="panel" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast" hidden role="status"></div>
+<input type="file" id="csvFile" accept=".csv,text/csv,text/plain" multiple>
+<input type="file" id="backupFile" accept=".json,application/json">
+
+<script src="sched.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
